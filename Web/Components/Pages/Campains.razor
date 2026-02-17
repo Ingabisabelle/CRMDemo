@@ -1,0 +1,64 @@
+﻿@using Domain.Entities
+@using Application.Services.Campaigns
+
+@inject ICampaignService CampaignService
+@inject NavigationManager Navigation
+
+@inject IDialogService DialogService
+
+@page "/Campaigns"
+
+<PageTitle>Campaigns List</PageTitle>
+
+<MudPaper Class="pa-4">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Campaigns</h3>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"  OnClick="@(()=>OpenDialog())">Add Campaign</MudButton>
+    </div>
+
+    <MudTable Items="campaigns" Dense="true" Hover="true" Class="mt-4">
+        <HeaderContent>
+            <MudTh>Id</MudTh>
+            <MudTh>Name</MudTh>
+            <MudTh>Type</MudTh>
+            <MudTh>Start Date</MudTh>
+            <MudTh>End Date</MudTh>
+            <MudTh>Goal</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Id">@context.Id</MudTd>
+            <MudTd DataLabel="Name">@context.Name</MudTd>
+            <MudTd DataLabel="Type">@context.Type</MudTd>
+            <MudTd DataLabel="Start Date">@context.StartDate.ToShortDateString()</MudTd>
+            <MudTd DataLabel="End Date">@context.EndDate.ToShortDateString()</MudTd>
+            <MudTd DataLabel="Goal">@context.Goal</MudTd>
+            <MudTd DataLabel="Status">@context.Status</MudTd>
+            <MudTd>
+                <MudIconButton Icon="@Icons.Material.Filled.Info" Color="Color.Primary" OnClick="@(()=>Navigation.NavigateTo($"/campaigns/{context.Id}"))" />
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Secondary" OnClick="@(()=>Navigation.NavigateTo($"/campaigns/edit/{context.Id}"))" />
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+</MudPaper>
+
+@code {
+    List<Campaign> campaigns = new();
+
+    protected override void OnInitialized()
+    {
+        campaigns = CampaignService.GetAllCampaigns();
+    }
+
+    private async Task OpenDialog(Campaign? campaign = null)
+    {
+        var dialog = await DialogService.ShowAsync<CampaignDialog>("Add Campaign");
+        var result = await dialog.Result;
+        
+        if (result != null && !result.Canceled)
+        {
+            campaigns = CampaignService.GetAllCampaigns();
+        }
+    }
+}

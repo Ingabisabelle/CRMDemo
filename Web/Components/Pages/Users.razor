@@ -1,0 +1,80 @@
+@page "/users"
+
+@using Application.Services.Identitys
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@using Application.DTO
+@inject IIdentityService IdentityService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+<PageTitle>Users</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large">
+    <MudText Typo="Typo.h3" Color="Color.Primary" Class="my-4">
+        <MudIcon Icon="@Icons.Material.Filled.People" Class="mr-2" />
+        Users
+    </MudText>
+
+    <MudButton Href="/users/create"
+               Target="_blank"
+               Variant="Variant.Filled"
+               EndIcon="@Icons.Material.Filled.Add"
+               Color="Color.Success"
+               Disabled=@disabled
+               Class="mb-4">
+        Register User
+    </MudButton>
+
+    <MudDataGrid Items="@users" Hoverable="true" Striped="true" Bordered="true" Class="mud-elevation-1">
+        <Columns>
+            <PropertyColumn Property="x => x.Id" Title="Id" />
+            <PropertyColumn Property="x => x.FirstName" Title="FirstName" />
+            <PropertyColumn Property="x => x.LastName" Title="LastName" />
+            <PropertyColumn Property="x => x.Email" Title="Email" />
+              <PropertyColumn Property="x => x.PhoneNumber" Title="Phone Number" />
+            <TemplateColumn Title="Actions" Sortable="false" Filterable="false">
+                <CellTemplate>
+                    <MudButton Href="@($"/Users/{context.Item.Id}")" 
+                               Variant="Variant.Filled" 
+                               Color="Color.Info"
+                               Size="Size.Small"
+                               Class="mx-1">
+                        View Details
+                    </MudButton>
+                    <MudButton Href="@($"/Users/edit/{context.Item.Id}")" 
+                               Variant="Variant.Filled" 
+                               Color="Color.Warning" 
+                               StartIcon="@Icons.Material.Filled.Edit"
+                               Size="Size.Small"
+                               Class="mx-1">
+                        Edit
+                    </MudButton>
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+    </MudDataGrid>
+</MudContainer> 
+    
+
+@code 
+{
+   bool disabled = false;
+    private List<UserDetailDTO> users = new List<UserDetailDTO>();
+        private bool laoding = false;
+    protected override async Task  OnInitializedAsync()
+    {
+        users = await IdentityService.GetAllUsers();
+    }
+   
+}
+
+    
+
+
+
+
+
+
+

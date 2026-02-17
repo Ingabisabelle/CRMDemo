@@ -1,0 +1,63 @@
+﻿@using Domain.Entities
+@using Application.Services.SupportTickets
+
+@inject ISupportTicketService SupportTicketService
+@inject NavigationManager Navigation
+@inject IDialogService DialogService
+
+@page "/supportTickets"
+<PageTitle>Support Tickets</PageTitle>
+
+<MudPaper Class="pa-4">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Support Tickets</h3>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(()=>OpenDialog())">Add Support Ticket</MudButton>
+    </div>
+
+    <MudTable Items="supportTickets" Dense="true" Hover="true" Class="mt-4">
+        <HeaderContent>
+            <MudTh>Id</MudTh>
+            <MudTh>Customer</MudTh>
+            <MudTh>Subject</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh>Created</MudTh>
+            <MudTh>Resolved</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Id">@context.Id</MudTd>
+            <MudTd DataLabel="Customer">@context.CustomerId</MudTd>
+            <MudTd DataLabel="Subject">@context.Subject</MudTd>
+            <MudTd DataLabel="Status">@context.Status</MudTd>
+            <MudTd DataLabel="Created">@context.CreatedAt</MudTd>
+            <MudTd DataLabel="Resolved">@context.ResolvedAt</MudTd>
+            <MudTd>
+                <MudIconButton Icon="@Icons.Material.Filled.Info" Color="Color.Primary" OnClick="@(()=>Navigation.NavigateTo($"/supporttickets/{context.Id}"))" />
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Secondary" OnClick="@(()=>Navigation.NavigateTo($"/supporttickets/edit/{context.Id}"))" />
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+</MudPaper>
+
+@code {
+    List<SupportTicket> supportTickets = new();
+
+    protected override void OnInitialized()
+    {
+        supportTickets = SupportTicketService.GetAllSupportTickets();
+    }
+
+    private async Task OpenDialog(SupportTicket? supportTicket = null)
+    {
+        var dialog = await DialogService.ShowAsync<SupportTicketDialog>("Add Support Ticket");
+        var result = await dialog.Result;
+        
+        if (result != null && !result.Canceled)
+        {
+            supportTickets = SupportTicketService.GetAllSupportTickets();
+        }
+    }
+}
+
+
+

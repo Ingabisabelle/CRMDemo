@@ -1,0 +1,39 @@
+@* @page "/users/edit/{id:int}"
+
+@using Application.DTO
+@inject NavigationManager Navigation
+
+<PageTitle>Edit User</PageTitle>
+
+<MudPaper Class="pa-4">
+    <h3>Edit User</h3>
+    <EditForm Model="Model" OnValidSubmit="OnValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="alert alert-danger py-2 mb-3" />
+        <MudStack Spacing="2">
+            <MudTextField Label="UserName" @bind-Value="Model.UserName" />
+            <MudTextField Label="Email" @bind-Value="Model.Email" />
+            <MudTextField Label="Password" @bind-Value="Model.Password" InputType="InputType.Password" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit">Update User</MudButton>
+        </MudStack>
+    </EditForm>
+</MudPaper>
+
+@code{
+    [Parameter]
+    public int id { get; set; }
+
+    private UserFormModel Model { get; set; } = new();
+
+    private void OnValidSubmit()
+    {
+        Navigation.NavigateTo("/users");
+    }
+
+    private class UserFormModel
+    {
+        public string UserName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+} *@

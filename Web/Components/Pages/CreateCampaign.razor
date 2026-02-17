@@ -1,0 +1,51 @@
+@page "/campaigns/create"
+@rendermode InteractiveServer
+
+@using Application.DTO
+@using System.ComponentModel.DataAnnotations
+@using Domain.Entities
+@using Application.Services.Campaigns
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
+@inject NavigationManager Navigation
+@inject ICampaignService CampaignService
+
+<PageTitle>Create Campaign</PageTitle>
+
+<div class="container">
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Create Campaign</h3>
+            <a href="/campaigns" class="btn btn-outline-secondary btn-sm">Back to List</a>
+    </div>
+
+       <div class="card">
+                    <div class="card-body">
+                        <EditForm Model="Model" OnValidSubmit="onValidSubmit">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="alert alert-danger py-2 mb-3" />
+
+                        <MudStack Spacing="2">
+                            <MudTextField Label="Name" @bind-Value="Model.Name" For="@(() => Model.Name)" />
+                            <MudTextField Label="Type" @bind-Value="Model.Type" For="@(() => Model.Type)" />
+                            <MudTextField Label="Description" @bind-Value="Model.Description" For="@(() => Model.Description)" />
+                            <MudTextField Label="Goal" @bind-Value="Model.Goal" For="@(() => Model.Goal)" />
+                            <MudTextField Label="Status" @bind-Value="Model.Status" For="@(() => Model.Status)" />
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit">Add Campaign</MudButton>
+                        </MudStack>
+                       </EditForm>
+                    </div>
+        </div>
+    </div>
+</div>
+</div>
+@code {
+    
+    private CampaignCreateDTO Model {get;set;} = new ();
+    
+    private void onValidSubmit()
+    {
+        CampaignService.CreateCampaign(Model);
+        Navigation.NavigateTo("/campaigns");
+    }
+}

@@ -1,0 +1,60 @@
+﻿@using Domain.Entities
+@using Application.Services.Customers
+
+@inject ICustomerService CustomerService
+@inject NavigationManager Navigation
+
+@inject IDialogService DialogService
+
+@page "/Customers"
+
+<PageTitle>Customers</PageTitle>
+
+<MudPaper Class="pa-4">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Customers</h3>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(()=>OpenDialog())">Add Customer</MudButton>
+    </div>
+
+    <MudTable Items="customers" Dense="true" Hover="true" Class="mt-4">
+        <HeaderContent>
+            <MudTh>Id</MudTh>
+            <MudTh>Name</MudTh>
+            <MudTh>Email</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Id">@context.Id</MudTd>
+            <MudTd DataLabel="Name">@context.Name</MudTd>
+            <MudTd DataLabel="Email">@context.Email</MudTd>
+            <MudTd>
+                <MudIconButton Icon="@Icons.Material.Filled.Info" Color="Color.Primary" OnClick="@(()=>Navigation.NavigateTo($"/customers/{context.Id}"))" />
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Secondary" OnClick="@(()=>Navigation.NavigateTo($"/customers/edit/{context.Id}"))" />
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+</MudPaper>
+
+@code {
+    List<Customer> customers = new();
+
+    protected override void OnInitialized()
+    {
+        customers = CustomerService.GetAllCustomers();
+    }
+
+
+    private async Task OpenDialog(Customer? customer = null)
+    {
+        var dialog = await DialogService.ShowAsync<CustomerDialog>("Add Customer");
+        var result = await dialog.Result;
+        
+        if (result != null && !result.Canceled)
+        {
+            customers = CustomerService.GetAllCustomers();
+        }
+    }
+}
+
+
+

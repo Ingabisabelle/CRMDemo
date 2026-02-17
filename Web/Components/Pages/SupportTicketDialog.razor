@@ -1,0 +1,61 @@
+@using  Application.DTO
+@using System.ComponentModel.DataAnnotations
+@using Domain.Entities
+@using Application.Services.SupportTickets
+@using MudBlazor
+@using MudBlazor.Services
+@using Microsoft.AspNetCore.Components
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
+@inject NavigationManager Navigation
+@inject ISupportTicketService SupportTicketService
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+
+
+<MudDialog>
+<DialogContent>
+    <EditForm Model="Model" OnValidSubmit="onValidSubmit">
+        <DataAnnotationsValidator />
+        <MudGrid>
+            <MudItem xs="8">
+                <MudTextField Label="CustomerId" @bind-Value="Model.CustomerId" For="@(() => Model.CustomerId)" />
+            </MudItem>
+            <MudItem xs="8">
+                <MudTextField Label="Subject" @bind-Value="Model.Subject" For="@(() => Model.Subject)" />
+            </MudItem>
+             <MudItem xs="8">
+                <MudTextField Label="Description" @bind-Value="Model.Description" For="@(() => Model.Description)" />
+            </MudItem>
+             <MudItem xs="8">
+                <MudTextField Label="Status" @bind-Value="Model.Status" For="@(() => Model.Status)" />
+            </MudItem>
+             <MudItem xs="8">
+                <MudTextField Label="CreatedAt" @bind-Value="Model.CreatedAt" For="@(() => Model.CreatedAt)" />
+            </MudItem>
+             <MudItem xs="8">
+                <MudTextField Label="ResolvedAt" @bind-Value="Model.ResolvedAt" For="@(() => Model.ResolvedAt)" />
+            </MudItem>
+            <MudItem xs="8" class="d-flex justify-content-end">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit">Add SupportTicket</MudButton>
+            </MudItem>
+        </MudGrid>
+
+    </EditForm>
+</DialogContent>
+</MudDialog>
+
+@code{
+    [CascadingParameter] IMudDialogInstance DialogInstance { get; set; }
+
+    private SupportTicketCreateDTO Model {get;set;} = new ();
+   
+
+
+    private void onValidSubmit()
+    {
+        SupportTicketService.CreateSupportTicket(Model);
+        Snackbar.Add("SupportTicket created successfully!", Severity.Success);
+        DialogInstance.Close();
+    }
+
+}

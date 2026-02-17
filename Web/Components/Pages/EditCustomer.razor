@@ -1,0 +1,65 @@
+@page "/customers/edit/{id:int}"
+@rendermode InteractiveServer
+
+@using Application.DTO
+@using System.ComponentModel.DataAnnotations
+@using Domain.Entities
+@using Application.Services.Customers
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
+
+@inject NavigationManager Navigation
+@inject ICustomerService CustomerService
+
+<PageTitle>Edit Customer</PageTitle>
+
+<div class="container">
+      <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Create Customer</h3>
+            <a href="/customers" class="btn btn-outline-secondary btn-sm">Back to List</a>
+    </div>
+
+       <div class="card">
+                    <div class="card-body">
+                      <EditForm Model="Model" OnValidSubmit="onValidSubmit">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="alert alert-danger py-2 mb-3" />
+
+                        <MudStack Spacing="2">
+                            <MudTextField Label="Name" @bind-Value="Model.Name" For="@(() => Model.Name)" />
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit">Update Customer</MudButton>
+                        </MudStack>
+                       </EditForm>
+                        </div>
+        </div>
+    </div>
+</div>
+</div>
+@code{
+    [Parameter]
+    public int Id { get; set; }
+
+    private CustomerUpdateDTO Model {get;set;} = new ();
+
+    private bool loaded;
+
+    protected override void OnParametersSet()
+    {
+        var customer = CustomerService.GetCustomerById(Id);
+        if (customer != null)
+        {
+            Model = new CustomerUpdateDTO
+            {
+                Name = customer.Name ?? ""
+            };
+        }
+        loaded = true;
+    }
+    private void onValidSubmit()
+    {
+        if (Model == null) return;
+        CustomerService.UpdateCustomer(Id, Model);
+        Navigation.NavigateTo("/customers");
+    }
+}
